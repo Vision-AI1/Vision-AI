@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra Vision AI | Professional Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: #0b0e14; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .sidebar { height: 100vh; width: 260px; position: fixed; left: 0; top: 0; background: #0f1219; border-right: 1px solid #1e293b; }
+        .main-content { margin-left: 260px; padding: 40px; }
+        .active-link { background: linear-gradient(90deg, #4f46e5, #9333ea); color: white; border-radius: 12px; }
+        .gradient-text { background: linear-gradient(45deg, #818cf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        @media (max-width: 768px) { .sidebar { display: none; } .main-content { margin-left: 0; padding: 20px; } }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar p-6 hidden md:block">
+        <div class="mb-10 text-2xl font-bold gradient-text">ASTRA VISION</div>
+        <ul class="space-y-4">
+            <li class="p-3 active-link cursor-pointer"><i class="fas fa-th-large mr-3"></i> Dashboard</li>
+            <li class="p-3 hover:bg-slate-800 rounded-xl cursor-pointer transition"><i class="fas fa-microphone mr-3"></i> Voice Lab (Awaz Lo)</li>
+            <li class="p-3 hover:bg-slate-800 rounded-xl cursor-pointer transition"><i class="fas fa-image mr-3"></i> Image Studio</li>
+            <li class="p-3 hover:bg-slate-800 rounded-xl cursor-pointer transition"><i class="fas fa-video mr-3"></i> Video Generation</li>
+            <li class="p-3 hover:bg-slate-800 rounded-xl cursor-pointer transition text-yellow-400"><i class="fas fa-crown mr-3"></i> Upgrade to Pro</li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="text-3xl font-bold">Welcome, Boss</h1>
+                <p class="text-slate-400">What would you like to create today?</p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center">
+                <i class="fas fa-user"></i>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="glass p-8 rounded-3xl">
+                <h2 class="text-xl font-semibold mb-4"><i class="fas fa-wand-magic-sparkles mr-2 text-indigo-400"></i> AI Magic Box</h2>
+                <textarea id="userInput" class="w-100 w-full bg-black/40 border border-slate-700 rounded-2xl p-4 h-40 focus:border-indigo-500 outline-none transition" placeholder="Enter your prompt here (e.g., A horror boy standing in village at night)..."></textarea>
+                
+                <div class="mt-6 space-y-3">
+                    <button onclick="generateVoice()" class="w-full bg-indigo-600 hover:bg-indigo-700 p-4 rounded-xl font-bold flex items-center justify-center transition">
+                        <i class="fas fa-play-circle mr-2"></i> Listen Voice (Awaz Lo)
+                    </button>
+                    <button onclick="generateImage()" class="w-full bg-white text-black hover:bg-slate-200 p-4 rounded-xl font-bold flex items-center justify-center transition">
+                        <i class="fas fa-bolt mr-2"></i> Generate 4K Image
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass p-8 rounded-3xl flex flex-col items-center justify-center min-h-[400px]">
+                <div id="loader" class="hidden text-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500 mb-4 mx-auto"></div>
+                    <p class="text-indigo-400">Astra Vision AI is creating magic...</p>
+                </div>
+                <div id="resultDisplay" class="w-full h-full flex items-center justify-center">
+                    <p class="text-slate-500 italic">Your generated image will appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateVoice() {
+            const text = document.getElementById('userInput').value;
+            if(!text) { alert("Please enter text first!"); return; }
+            const msg = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(msg);
+        }
+
+        function generateImage() {
+            const text = document.getElementById('userInput').value;
+            if(!text) { alert("Please describe the image!"); return; }
+
+            const display = document.getElementById('resultDisplay');
+            const loader = document.getElementById('loader');
+
+            display.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            const seed = Math.floor(Math.random() * 10000);
+            const url = `https://pollinations.ai/p/${encodeURIComponent(text)}?width=1080&height=1350&seed=${seed}&model=flux`;
+
+            const img = new Image();
+            img.src = url;
+            img.className = "rounded-2xl shadow-2xl max-h-full border border-slate-700";
+            img.onload = () => {
+                loader.classList.add('hidden');
+                display.innerHTML = "";
+                display.appendChild(img);
+                display.classList.remove('hidden');
+            };
+        }
+    </script>
+</body>
+</html>
